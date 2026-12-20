@@ -370,3 +370,31 @@ button.agenda-row:hover { background: color-mix(in srgb, var(--c) 9%, var(--surf
   .agenda-month h3 { position: static; }
   .cell.addable:hover::after { content: none; }
 }
+
+/* ---------- help ---------- */
+.help { font-size: 15px; line-height: 1.55; }
+.help h3 { font-size: 15.5px; margin: 18px 0 6px; }
+.help p { margin: 6px 0; }
+.help ul { margin: 6px 0; padding-left: 20px; }
+.help li { margin: 4px 0; }
+.help kbd { font: inherit; font-size: 13px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface-2); }
+.steps { list-style: none; padding: 0 !important; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; margin: 0; }
+.step-n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); display: grid; place-items: center; font-size: 13px; font-weight: 700; margin-top: 1px; }
+.help-samples { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.help-samples > div { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; font-size: 14px; }
+.help-chip { margin: 0; cursor: default; }
+.help-blackout { display: inline-flex; align-items: center; height: var(--lane-h); padding: 0 10px; border-radius: 5px; font-size: 12px; font-weight: 600;
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--blackout) 35%, var(--surface)) 0 6px, color-mix(in srgb, var(--blackout) 15%, var(--surface)) 6px 12px); }
+.faq { margin: 0; }
+.faq dt { font-weight: 650; margin-top: 14px; }
+.faq dt:first-child { margin-top: 0; }
+.faq dd { margin: 3px 0 0; color: var(--muted); }
+@media (max-width: 700px) {
+  .help-samples > div { grid-template-columns: 1fr; gap: 4px; }
+  .help-chip .chip-abbr, .help-chip .chip-gls, .help-chip .chip-flag { display: inline-grid; }
+  .help-chip { --lane-h: 24px; font-size: 13px; padding: 0 6px; border-left-width: 4px; gap: 5px; width: fit-content; max-width: 100%; }
+  .help-chip .chip-abbr { font-size: 12px; }
+  .help-chip .chip-gls { width: 17px; height: 17px; }
+  .help-chip .chip-gls svg { width: 12px; height: 12px; }
+}

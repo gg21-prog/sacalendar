@@ -20,6 +20,7 @@ import { Icon } from './components/Icons'
 import { Legend } from './components/Legend'
 import { ListView } from './components/ListView'
 import { UnlockDialog } from './components/UnlockDialog'
+import { HelpDialog } from './components/HelpDialog'
 
 type View = 'month' | 'week' | 'list'
 
@@ -30,6 +31,7 @@ type Overlay =
   | { kind: 'delete'; event: CalEvent }
   | { kind: 'unlock' }
   | { kind: 'admin' }
+  | { kind: 'help' }
   | null
 
 const initialView = (): View => {
@@ -148,6 +150,7 @@ export default function App() {
           <span className={`live${live ? ' on' : ''}`} title={live ? 'Live: changes from other devices appear automatically' : 'Connecting…'}>
             <span className="dot" />{DEMO_MODE ? 'Demo' : live ? 'Live' : 'Offline'}
           </span>
+          <button className="icon-btn" aria-label="Help" title="Help" onClick={() => setOverlay({ kind: 'help' })}><Icon name="help" /></button>
           <button className="icon-btn" aria-label="Toggle dark mode" onClick={() => {
             const dark = theme ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
             setTheme(dark ? 'light' : 'dark')
@@ -257,6 +260,7 @@ export default function App() {
       )}
       {overlay?.kind === 'unlock' && <UnlockDialog onClose={() => setOverlay(null)} unlock={unlock} />}
       {overlay?.kind === 'admin' && role === 'admin' && <AdminPanel data={data} call={call} onClose={() => setOverlay(null)} />}
+      {overlay?.kind === 'help' && <HelpDialog role={role} verticals={data.verticals} onClose={() => setOverlay(null)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )
