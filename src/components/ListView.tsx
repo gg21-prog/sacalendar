@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { fmt, fmtRange, fmtTimeRange, maxIso } from '../lib/dates'
 import { eventSortKey } from '../lib/layout'
-import { clubLabel, isGls, STATUS_LABEL, type Lookup } from '../lib/format'
+import { clubLabel, collaborators, isGls, STATUS_LABEL, type Lookup } from '../lib/format'
 import type { Blackout, CalEvent } from '../types'
 import { CONFIG } from '../config'
 import { Icon } from './Icons'
@@ -60,7 +60,7 @@ export function ListView({ events, blackouts, lk, today, onOpenEvent }: Props) {
                     onClick={() => onOpenEvent(e)}
                   >
                     <span className="agenda-date">{fmtRange(e.start_date, e.end_date)}</span>
-                    <span className="agenda-tag"><Icon name={v?.icon ?? 'calendar'} size={14} /> {v?.name}{club && <> · {club}</>}</span>
+                    <span className="agenda-tag"><Icon name={v?.icon ?? 'calendar'} size={14} /> <span>{v?.name}{club && <> · {club}</>}{collaborators(e, lk).length > 0 && <span className="agenda-collab"> × {collaborators(e, lk).map((c) => c.label).join(', ')}</span>}</span></span>
                     <span className="agenda-main">
                       <strong className="agenda-title">{isGls(e) && <span className="gls-inline" title="Guest Lecture Series"><Icon name="mic" size={15} /></span>}{e.title}</strong>
                       <span className="muted">

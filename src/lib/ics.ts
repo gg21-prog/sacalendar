@@ -55,9 +55,13 @@ export function buildIcs(
     const v = vName.get(e.vertical_id) ?? e.vertical_id
     const c = e.sub_club_id ? cName.get(e.sub_club_id) : undefined
     const tag = c ? `${v} · ${c}` : v
+    const coClubs = (e.collab_sub_club_ids ?? []).map((id) => cName.get(id)).filter(Boolean) as string[]
+    const coVerts = (e.collab_vertical_ids ?? []).map((id) => vName.get(id)).filter(Boolean) as string[]
+    const co = [...coClubs, ...coVerts]
     const prefix = e.status === 'tentative' ? '(Tentative) ' : e.status === 'cancelled' ? '(Cancelled) ' : ''
     const desc = [
       `${tag}`,
+      co.length ? `In collaboration with: ${co.join(', ')}` : null,
       cleanDescription(e.description),
       e.organiser_name || e.organiser_contact ? `Organiser: ${[e.organiser_name, e.organiser_contact].filter(Boolean).join(', ')}` : null,
       e.faculty_in_charge ? `Faculty in charge: ${e.faculty_in_charge}` : null,
@@ -73,7 +77,7 @@ export function buildIcs(
       lines.push(`DTSTART;VALUE=DATE:${ymd(e.start_date)}`, `DTEND;VALUE=DATE:${ymd(nextDay(e.end_date))}`)
     }
     lines.push(`SUMMARY:${esc(prefix + e.title)}`, `DESCRIPTION:${esc(desc)}`,
-      `STATUS:${e.status.toUpperCase()}`, `CATEGORIES:${esc(v)}${c ? ',' + esc(c) : ''}`)
+      `STATUS:${e.status.toUpperCase()}`, `CATEGORIES:${[v, c, ...co].filter(Boolean).map((x) => esc(x!)).join(',')}`)
     if (e.venue) lines.push(`LOCATION:${esc(e.venue)}`)
     if (e.link && /^https?:\/\//i.test(e.link)) lines.push(`URL:${e.link.replace(/[\r\n]/g, '')}`)
     lines.push('END:VEVENT')

@@ -126,6 +126,30 @@ ok(r.ok && r.data.vertical_id === 'cultural' && r.data.updated_by_vertical === '
 r = await rpc('update_event', 'wrong', cultId, JSON.stringify({ title: 'x', start_date: '2027-01-07' }))
 ok(!r.ok, 'wrong passcode cannot edit')
 
+// --- collaborations ------------------------------------------------------
+{
+  const club = async (short) => (await db.query(`select id from sub_clubs where coalesce(short_name, name) = $1`, [short])).rows[0].id
+  const [coc, sra, media] = [await club('CoC'), await club('SRA'), await club('Media')]
+  let c = await rpc('create_event', 'tech-pass-1', JSON.stringify({ title: 'Collab night', sub_club_id: coc, start_date: '2027-04-15',
+    collab_sub_club_ids: [sra, media, coc, sra], collab_vertical_ids: ['sports', 'technical'] }))
+  ok(c.ok && c.data.collab_sub_club_ids.length === 2 && !c.data.collab_sub_club_ids.includes(coc) &&
+     JSON.stringify(c.data.collab_vertical_ids) === '["sports"]', 'collaborators saved, deduped, lead removed')
+  const collabId = c.data?.id
+  c = await rpc('create_event', 'tech-pass-1', JSON.stringify({ title: 'Bad collab', start_date: '2027-04-15', collab_vertical_ids: ['nonsense'] }))
+  ok(!c.ok, `unknown collaborating vertical rejected (${c.error})`)
+  c = await rpc('create_event', 'tech-pass-1', JSON.stringify({ title: 'Bad collab', start_date: '2027-04-15', collab_sub_club_ids: ['00000000-0000-0000-0000-000000000000'] }))
+  ok(!c.ok, `unknown collaborating sub-club rejected (${c.error})`)
+  c = await rpc('update_event', 'cult-pass-1', collabId, JSON.stringify({ title: 'Hijack', start_date: '2027-04-15' }))
+  ok(!c.ok, `collaborating vertical cannot edit the lead's event (${c.error})`)
+  c = await rpc('delete_event', 'cult-pass-1', collabId)
+  ok(!c.ok, 'collaborating vertical cannot delete the lead\'s event')
+  c = await rpc('update_event', 'tech-pass-1', collabId, JSON.stringify({ title: 'Collab night v2', sub_club_id: coc, start_date: '2027-04-15' }))
+  ok(c.ok && c.data.collab_sub_club_ids.length === 2 && c.data.collab_vertical_ids[0] === 'sports', 'update without collab keys keeps collaborators')
+  c = await rpc('update_event', 'tech-pass-1', collabId, JSON.stringify({ title: 'Collab night v3', sub_club_id: coc, start_date: '2027-04-15', collab_sub_club_ids: [], collab_vertical_ids: [] }))
+  ok(c.ok && c.data.collab_sub_club_ids.length === 0 && c.data.collab_vertical_ids.length === 0, 'collaborators can be cleared')
+  await denied(`update events set collab_vertical_ids = '{cultural}' where id = '${collabId}'`, 'anon cannot edit collaborators directly')
+}
+
 // --- admin-only -------------------------------------------------------------
 r = await rpc('upsert_blackout', 'tech-pass-1', JSON.stringify({ title: 'x', start_date: '2027-04-01' }))
 ok(!r.ok, 'vertical cannot add blackout')

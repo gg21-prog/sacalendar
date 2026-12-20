@@ -39,6 +39,9 @@ export interface CalEvent {
   created_at: string
   updated_at: string
   updated_by_vertical: string
+  /** Collaborators: whole verticals and sub-clubs (any vertical). The lead is vertical_id/sub_club_id. */
+  collab_vertical_ids?: string[]
+  collab_sub_club_ids?: string[]
 }
 
 export interface Blackout {

@@ -6,6 +6,7 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import schema from '../../supabase/migrations/0001_schema.sql?raw'
 import functions from '../../supabase/migrations/0002_functions.sql?raw'
 import seed from '../../supabase/migrations/0003_seed.sql?raw'
+import collabs from '../../supabase/migrations/0004_collaborations.sql?raw'
 import type { CalendarData, RpcResult } from '../types'
 import type { Backend } from './backend'
 
@@ -36,6 +37,7 @@ export async function createDemoBackend(): Promise<Backend> {
   await db.exec(schema)
   await db.exec(functions)
   await db.exec(seed)
+  await db.exec(collabs)
   for (const [role, pass] of Object.entries(DEMO_PASSCODES)) {
     await db.query('select private.set_passcode_raw($1, $2)', [role, pass])
   }

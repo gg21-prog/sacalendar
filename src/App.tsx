@@ -5,7 +5,7 @@ import { useCalendarData } from './hooks/useCalendarData'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useSession } from './hooks/useSession'
 import { clampIso, fmt, fmtRange, monthStart, toDate, toIso, todayIst, weekDays } from './lib/dates'
-import { clubLabel, makeLookup, roleLabel } from './lib/format'
+import { clubLabel, collaborators, involvedVerticals, makeLookup, roleLabel } from './lib/format'
 import { buildIcs } from './lib/ics'
 import type { CalEvent, EventInput } from './types'
 import { AdminPanel } from './components/AdminPanel'
@@ -74,11 +74,13 @@ export default function App() {
   const filtered = useMemo(() => {
     const q = filters.search.trim().toLowerCase()
     return data.events.filter((e) => {
-      if (filters.hiddenVerticals.has(e.vertical_id)) return false
-      if (filters.clubs.size && !(e.sub_club_id && filters.clubs.has(e.sub_club_id))) return false
+      // An event shows if any vertical involved (lead or collaborator) is visible.
+      if (![...involvedVerticals(e, lk)].some((v) => !filters.hiddenVerticals.has(v))) return false
+      if (filters.clubs.size && ![e.sub_club_id, ...(e.collab_sub_club_ids ?? [])].some((id) => id && filters.clubs.has(id))) return false
       if (!q) return true
       const club = lk.club(e.sub_club_id)
-      return [e.title, e.venue, e.organiser_name, e.faculty_in_charge, e.description, club?.name, clubLabel(club), lk.vertical(e.vertical_id)?.name]
+      const co = collaborators(e, lk).flatMap((c) => [c.label, c.club?.name, c.vertical?.name])
+      return [e.title, e.venue, e.organiser_name, e.faculty_in_charge, e.description, club?.name, clubLabel(club), lk.vertical(e.vertical_id)?.name, ...co]
         .some((s) => s?.toLowerCase().includes(q))
     })
   }, [data.events, filters, lk])

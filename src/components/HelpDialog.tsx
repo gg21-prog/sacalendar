@@ -56,6 +56,7 @@ export function HelpDialog({ role, verticals, onClose }: Props) {
             <div><Sample c={color('technical')} abbr="CoC" title="CoC Hackathon" /> <span>Each bar shows the vertical's icon and colour, the sub-club, then the title.</span></div>
             <div><Sample c={color('cultural')} status="tentative" abbr="Media" title="Finale" /> <span><strong>Tentative</strong>: dashed outline, italic, with a “?”. Not final yet.</span></div>
             <div><Sample c={color('sports')} status="cancelled" abbr="Sports" title="Intra-college sports" /> <span><strong>Cancelled</strong>: grey and struck through.</span></div>
+            <div><span className="chip chip-bar status-confirmed help-chip has-c2" style={{ '--c': color('technical'), '--c2': color('cultural') } as CSSProperties}><span className="chip-abbr">CoC × Media</span><span className="chip-collab"><Icon name="collab" size={12} /></span><span className="chip-title">Hack &amp; Film</span></span> <span><strong>Collaboration</strong>: “×” or “+N” after the lead club, a two-people icon, and a second colour stripe if another vertical is involved. The event dialog lists every collaborator.</span></div>
             <div><Sample c={color('technical')} abbr="E-Cell" title="GLS – E-Cell" gls /> <span>The microphone marks a <strong>Guest Lecture Series (GLS)</strong> session.</span></div>
             <div><span className="help-blackout">MST</span> <span>Grey striped days are <strong>exams or holidays</strong>. Untick <em>Exams &amp; holidays</em> to hide them.</span></div>
           </div>
@@ -91,7 +92,8 @@ export function HelpDialog({ role, verticals, onClose }: Props) {
             <Step n={1}><strong>One day:</strong> click the empty space in that day's box (not on an existing event). A “+” appears when you hover.</Step>
             <Step n={2}><strong>Several days:</strong> click and drag across the days, or click the first day and then <kbd>Shift</kbd>+click the last day.</Step>
             <Step n={3}>Fill in the form. The dates are already filled in and the vertical is locked to yours. Pick the sub-club (or <em>Whole vertical</em>), set the status, and add venue, time, organiser, faculty in charge, details and a poster/form link as needed. Only the title is required.</Step>
-            <Step n={4}>Click <strong>Add event</strong>. It appears straight away for everyone.</Step>
+            <Step n={4}><strong>Joint event?</strong> Under <em>Collaborating with</em>, click <em>Choose clubs / verticals</em> and pick the other sub-clubs (from any vertical) or a whole vertical. Your vertical stays the lead.</Step>
+            <Step n={5}>Click <strong>Add event</strong>. It appears straight away for everyone.</Step>
           </ol>
           <p>In <strong>Agenda</strong> view, use the <strong>Add event</strong> button above the list instead.</p>
 
@@ -109,6 +111,7 @@ export function HelpDialog({ role, verticals, onClose }: Props) {
           <ul>
             <li>Add events as <strong>Tentative</strong> first and confirm them once dates and venue are fixed.</li>
             <li>Put organiser contact and faculty in charge, as faculty use this to follow up.</li>
+            <li>For a joint event, the vertical that adds it is the <strong>lead</strong> and is the only one (with admin) who can edit or delete it. Agree beforehand who adds it; collaborators can ask the lead or admin for changes.</li>
             <li>Write “GLS” in the title for Guest Lecture Series sessions so they get the microphone mark.</li>
             <li>Every change is logged with your vertical's name, so please don't share the passcode outside your club heads.</li>
           </ul>
@@ -148,6 +151,8 @@ export function HelpDialog({ role, verticals, onClose }: Props) {
           <dd>If the top bar says <em>Offline</em>, refresh the page. Also check your vertical, sub-club and search filters.</dd>
           <dt>Can I see dates outside {range}?</dt>
           <dd>Not yet. The admin can extend the range; see the README.</dd>
+          <dt>We're running an event with another club. Who adds it?</dt>
+          <dd>One of you adds it and lists the others under <em>Collaborating with</em>. It then shows under every collaborator's filters, but only the lead vertical (and admin) can edit it.</dd>
           <dt>Is my data safe?</dt>
           <dd>Viewers can only read. Every change goes through a server-side passcode check and is recorded in the history.</dd>
         </dl>}
